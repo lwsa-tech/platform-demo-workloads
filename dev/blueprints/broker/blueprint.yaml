@@ -26,8 +26,11 @@ cronjobs:
   - name: publish
     image: ghcr.io/gmautner/rabbitmq-test-client:v2.0.1
     plan: pico
-    # Cooldown default é de 5 minutos, por isso espaçamos a cada 10 para garantir tempo necessário
-    schedule: "*/10 * * * *"
+    # A cada 30 minutos (era a cada 10): cada disparo faz o KEDA escalar o consumer, e cada
+    # escalada custa listagens completas da org na API do GitHub, cuja cota os clusters de
+    # develop dividem (platform-modules, docs/github-api-quota.md). O cooldown padrão de 5
+    # minutos continua cabendo com folga.
+    schedule: "*/30 * * * *"
     envVarsFrom:
       messageBrokers:
         - name: mycluster
