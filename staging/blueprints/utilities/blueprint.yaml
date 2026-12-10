@@ -256,7 +256,7 @@ dbServers:
   - name: pg
     type: cnpg
     version: "16.6"
-    plan: xlarge
+    plan: nano
     extensions:
       - vector
     size: 300Gi
