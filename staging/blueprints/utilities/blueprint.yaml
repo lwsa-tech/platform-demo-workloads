@@ -198,6 +198,31 @@ services:
       PGADMIN_DEFAULT_PASSWORD: admin
       PGADMIN_LISTEN_PORT: "10000"
 
+  # Clientes sysbench: comparação de desempenho do demo com clusters mais novos (2026-12-10)
+  - name: sysbench
+    image: perconalab/sysbench:latest
+    plan: medium
+    command:
+      - /bin/sh
+      - -c
+      - while :; do sleep 86400; done
+    envVarsFrom:
+      dbServers:
+        - name: newdb
+          type: pxc
+
+  - name: sysbench-cnpg
+    image: perconalab/sysbench:latest
+    plan: medium
+    command:
+      - /bin/sh
+      - -c
+      - while :; do sleep 86400; done
+    envVarsFrom:
+      dbServers:
+        - name: pg
+          type: cnpg
+
 dbServers:
   - name: mydb
     replicas: 1
@@ -219,11 +244,12 @@ dbServers:
   #   restoreFrom:
   #     name: mydb
 
+  # Temporariamente 2xlarge para o sysbench (plano padrão do teste); voltar para small depois
   - name: newdb
     replicas: 1
     type: pxc
     version: "8.0"
-    plan: small
+    plan: 2xlarge
     size: 600Gi
     expose:
       enabled: true
@@ -231,7 +257,8 @@ dbServers:
   - name: pg
     type: cnpg
     version: "16.6"
-    plan: nano
+    # Temporariamente xlarge para o sysbench (plano padrão do teste); voltar para nano depois
+    plan: xlarge
     extensions:
       - vector
     size: 300Gi
